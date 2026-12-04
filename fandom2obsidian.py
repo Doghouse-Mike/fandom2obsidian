@@ -233,6 +233,7 @@ class Site:
         self.files: dict[str, str] = {}      # normalised title -> filename (incl. redirects)
         self.images = args.images
         self.image_width = args.image_width
+        self.skip_images: list[re.Pattern] = []   # profile "skip_images": filename regexes
 
     def normalize(self, raw: str) -> tuple[int, str]:
         raw = re.sub(r"[\s_]+", " ", raw).strip()
@@ -452,6 +453,8 @@ class Page:
             return ""
         orig = m.group(1) + (m.group(2) or "/revision/latest")
         name = img.get("data-image-name") or unquote(m.group(1).rsplit("/", 1)[1]).replace("_", " ")
+        if any(r.search(name) for r in self.site.skip_images):
+            return ""
         lower = name.lower()
         if lower.endswith((".svg", ".gif")) or self.site.image_width <= 0:
             url = orig
@@ -1197,6 +1200,7 @@ def main():
         (out / ATTACH_DIR).mkdir(exist_ok=True)
     db = open_db(out)
     profile = load_profile(out, args.profile)
+    site.skip_images = [re.compile(r, re.I) for r in profile.get("skip_images", [])]
     print(f"{site.sitename} ({wiki.base}) -> {out}", file=sys.stderr)
 
     namespaces = [int(n) for n in args.namespaces.split(",") if n.strip()]

@@ -101,6 +101,8 @@ plus an optional `bases/` folder:
   value (e.g. the adversary type from a "[RIVAL]" heading).
 - **`infobox`**: `"Infobox label": "property:type"` lifts rows of the article's
   infobox (types `links`, `items`, `text`, `int`).
+- **`skip_images`**: regexes on image filenames to leave out, e.g. a wiki's
+  citation icons (`["^Encyclopedia[- _]Logo"]` in the Wookieepedia profile).
 - **`classify`**: sub-categories from other properties, for folder templates
   such as `"{continuity}/Vehicles/Starships/{ship_class}"`. Each rule is
   `[regex, value]` (tested on `from`) or `[regex, value, property]`; the
