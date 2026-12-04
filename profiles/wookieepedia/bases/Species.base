@@ -1,0 +1,55 @@
+# Species with their homeworlds. Open "Planet lookup" in the sidebar to see every planet a species is found on.
+properties:
+  designation:
+    displayName: Sentience
+  homeworld:
+    displayName: Homeworld
+  average_height:
+    displayName: Height
+  lifespan:
+    displayName: Lifespan
+views:
+  - type: table
+    name: Canon species
+    filters:
+      and:
+        - 'file.inFolder("Canon/Species")'
+    groupBy:
+      property: designation
+      direction: ASC
+    order:
+      - file.name
+      - designation
+      - classification
+      - homeworld
+      - habitat
+      - diet
+      - average_height
+      - lifespan
+      - languages
+      - skin_color
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Legends species
+    filters:
+      and:
+        - 'file.inFolder("Legends/Species")'
+    groupBy:
+      property: designation
+      direction: ASC
+    order:
+      - file.name
+      - designation
+      - classification
+      - homeworld
+      - habitat
+      - diet
+      - average_height
+      - lifespan
+      - languages
+      - skin_color
+    sort:
+      - property: file.name
+        direction: ASC

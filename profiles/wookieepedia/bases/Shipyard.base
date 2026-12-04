@@ -1,0 +1,143 @@
+# Starship classes and vehicles, grouped like the FFG wiki. Named ships have their own view.
+properties:
+  ship_class:
+    displayName: Class
+  mglt:
+    displayName: MGLT
+  atmo_speed:
+    displayName: Atmo speed
+  hyperdrive:
+    displayName: Hyperdrive
+views:
+  - type: table
+    name: Canon classes
+    filters:
+      and:
+        - 'file.inFolder("Canon/Vehicles/Starships")'
+        - 'ship_class != "Individual ships"'
+    groupBy:
+      property: ship_class
+      direction: ASC
+    order:
+      - file.name
+      - type
+      - manufacturer
+      - length
+      - crew
+      - passengers
+      - cargo
+      - hyperdrive
+      - mglt
+      - atmo_speed
+      - shielding
+      - armament
+      - cost
+      - roles
+      - affiliation
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Legends classes
+    filters:
+      and:
+        - 'file.inFolder("Legends/Vehicles/Starships")'
+        - 'ship_class != "Individual ships"'
+    groupBy:
+      property: ship_class
+      direction: ASC
+    order:
+      - file.name
+      - type
+      - manufacturer
+      - length
+      - crew
+      - passengers
+      - cargo
+      - hyperdrive
+      - mglt
+      - atmo_speed
+      - shielding
+      - armament
+      - cost
+      - roles
+      - affiliation
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Canon named ships
+    filters:
+      and:
+        - 'file.inFolder("Canon/Vehicles/Starships/Individual ships")'
+    order:
+      - file.name
+      - model
+      - owners
+      - commanders
+      - affiliation
+      - destroyed
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Legends named ships
+    filters:
+      and:
+        - 'file.inFolder("Legends/Vehicles/Starships/Individual ships")'
+    order:
+      - file.name
+      - model
+      - owners
+      - commanders
+      - affiliation
+      - destroyed
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Canon planetary vehicles
+    filters:
+      and:
+        - 'file.inFolder("Canon/Vehicles")'
+        - '!file.inFolder("{c}/Vehicles/Starships")'
+    groupBy:
+      property: kind
+      direction: ASC
+    order:
+      - file.name
+      - kind
+      - type
+      - manufacturer
+      - length
+      - crew
+      - passengers
+      - armament
+      - cost
+      - affiliation
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Legends planetary vehicles
+    filters:
+      and:
+        - 'file.inFolder("Legends/Vehicles")'
+        - '!file.inFolder("{c}/Vehicles/Starships")'
+    groupBy:
+      property: kind
+      direction: ASC
+    order:
+      - file.name
+      - kind
+      - type
+      - manufacturer
+      - length
+      - crew
+      - passengers
+      - armament
+      - cost
+      - affiliation
+    sort:
+      - property: file.name
+        direction: ASC

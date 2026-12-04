@@ -1,0 +1,107 @@
+# Planet cheatsheets (made by cheatsheets.py), sorted by galactic grid square.
+properties:
+  grid_square:
+    displayName: Grid
+  trade_routes:
+    displayName: Trade routes
+  native_species:
+    displayName: Native species
+  eras_covered:
+    displayName: Eras
+  trade_goods:
+    displayName: Goods traded (all eras)
+views:
+  - type: table
+    name: Canon
+    filters:
+      and:
+        - 'file.inFolder("Cheatsheets/Canon")'
+    order:
+      - file.name
+      - grid_square
+      - region
+      - sector
+      - system
+      - trade_routes
+      - climate
+      - terrain
+      - government
+      - native_species
+      - imports
+      - exports
+      - affiliation
+      - eras_covered
+    sort:
+      - property: grid_square
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Legends
+    filters:
+      and:
+        - 'file.inFolder("Cheatsheets/Legends")'
+    order:
+      - file.name
+      - grid_square
+      - region
+      - sector
+      - system
+      - trade_routes
+      - climate
+      - terrain
+      - government
+      - native_species
+      - imports
+      - exports
+      - affiliation
+      - eras_covered
+    sort:
+      - property: grid_square
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: With era summaries
+    filters:
+      and:
+        - 'file.inFolder("Cheatsheets")'
+        - 'eras_covered > 0'
+    order:
+      - file.name
+      - grid_square
+      - region
+      - sector
+      - system
+      - trade_routes
+      - climate
+      - terrain
+      - government
+      - native_species
+      - imports
+      - exports
+      - affiliation
+      - eras_covered
+    sort:
+      - property: eras_covered
+        direction: DESC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Trade
+    filters:
+      and:
+        - 'file.inFolder("Cheatsheets")'
+        - 'file.hasProperty("trade_goods")'
+    order:
+      - file.name
+      - continuity
+      - grid_square
+      - region
+      - trade_routes
+      - imports
+      - exports
+      - trade_goods
+    sort:
+      - property: file.name
+        direction: ASC

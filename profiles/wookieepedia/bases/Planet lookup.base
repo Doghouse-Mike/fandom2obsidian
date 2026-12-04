@@ -1,0 +1,76 @@
+# Open this in the right sidebar: it lists the planets related to whatever note
+# you are reading (a species, a trade route, a region/sector/system, a faction).
+# "this" is the note open in the main pane.
+formulas:
+  native: 'list(native_species_names).contains(this.file.basename)'
+properties:
+  formula.native:
+    displayName: Native
+  grid_square:
+    displayName: Grid
+views:
+  - type: table
+    name: Species found here
+    filters:
+      and:
+        - 'file.inFolder("Cheatsheets")'
+        - 'list(species_names).contains(this.file.basename)'
+    groupBy:
+      property: formula.native
+      direction: DESC
+    order:
+      - file.name
+      - formula.native
+      - grid_square
+      - region
+      - population
+      - native_species
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: On this trade route
+    filters:
+      and:
+        - 'file.inFolder("Cheatsheets")'
+        - 'list(route_names).contains(this.file.basename)'
+    order:
+      - file.name
+      - grid_square
+      - region
+      - imports
+      - exports
+    sort:
+      - property: grid_square
+        direction: ASC
+  - type: table
+    name: In this region, sector or system
+    filters:
+      and:
+        - 'file.inFolder("Cheatsheets")'
+        - 'list(place_names).contains(this.file.basename)'
+    order:
+      - file.name
+      - grid_square
+      - sector
+      - system
+      - government
+      - exports
+    sort:
+      - property: grid_square
+        direction: ASC
+  - type: table
+    name: Held or contested by
+    filters:
+      and:
+        - 'file.inFolder("Cheatsheets")'
+        - 'list(ruler_names).contains(this.file.basename)'
+    order:
+      - file.name
+      - grid_square
+      - region
+      - affiliation
+      - eras_covered
+    sort:
+      - property: file.name
+        direction: ASC

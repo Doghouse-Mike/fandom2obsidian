@@ -1,0 +1,121 @@
+# Weapons, armour and gear, grouped like the FFG wiki.
+properties:
+  weapon_class:
+    displayName: Class
+views:
+  - type: table
+    name: Canon weapons
+    filters:
+      and:
+        - 'file.inFolder("Canon/Equipment/Weapons")'
+    groupBy:
+      property: weapon_class
+      direction: ASC
+    order:
+      - file.name
+      - type
+      - manufacturer
+      - model
+      - range
+      - purpose
+      - cost
+      - affiliation
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Legends weapons
+    filters:
+      and:
+        - 'file.inFolder("Legends/Equipment/Weapons")'
+    groupBy:
+      property: weapon_class
+      direction: ASC
+    order:
+      - file.name
+      - type
+      - manufacturer
+      - model
+      - range
+      - purpose
+      - cost
+      - affiliation
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Canon armour & clothing
+    filters:
+      and:
+        - 'file.inFolder("Canon/Equipment")'
+        - 'kind == "Armour" || kind == "Clothing"'
+    groupBy:
+      property: kind
+      direction: ASC
+    order:
+      - file.name
+      - kind
+      - type
+      - manufacturer
+      - protection
+      - cost
+      - affiliation
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Legends armour & clothing
+    filters:
+      and:
+        - 'file.inFolder("Legends/Equipment")'
+        - 'kind == "Armour" || kind == "Clothing"'
+    groupBy:
+      property: kind
+      direction: ASC
+    order:
+      - file.name
+      - kind
+      - type
+      - manufacturer
+      - protection
+      - cost
+      - affiliation
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Canon technology
+    filters:
+      and:
+        - 'file.inFolder("Canon/Equipment/Technology")'
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - type
+      - manufacturer
+      - model
+      - cost
+      - affiliation
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Legends technology
+    filters:
+      and:
+        - 'file.inFolder("Legends/Equipment/Technology")'
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - type
+      - manufacturer
+      - model
+      - cost
+      - affiliation
+    sort:
+      - property: file.name
+        direction: ASC

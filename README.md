@@ -99,8 +99,25 @@ plus an optional `bases/` folder:
 
 - **`patterns`**: `property → regex`. The first group, title-cased, becomes the
   value (e.g. the adversary type from a "[RIVAL]" heading).
+- **`infobox`**: `"Infobox label": "property:type"` lifts rows of the article's
+  infobox (types `links`, `items`, `text`, `int`).
+- **`classify`**: sub-categories from other properties, for folder templates
+  such as `"{continuity}/Vehicles/Starships/{ship_class}"`. Each rule is
+  `[regex, value]` (tested on `from`) or `[regex, value, property]`; the
+  property can be `title` or `categories` (the note's categories joined by
+  `|`, maintenance ones left out). The first match wins, otherwise `default`.
+  `when` limits it to some notes, e.g. `{"kind": "Starships"}`, and `unless`
+  skips notes where a property is already set. The Wookieepedia profile uses
+  that to give infobox-less articles a `kind` from their categories.
 - **`bases/*.base`**: copied into `<out>/Bases/` once. Your edits there are
   never overwritten.
+
+Two profiles ship with the script: `profiles/star-wars-rpg-ffg` and
+`profiles/wookieepedia`. The Wookieepedia profile splits Canon from Legends,
+sorts ships, vehicles, weapons and equipment into sub-folders the way the FFG
+wiki does, and lifts planet, ship, weapon and species infobox fields.
+Real-world pages (cast and crew, books, comics, games) go to `Real world/`,
+and disambiguation pages to `Disambiguation/`.
 
 The profile is saved into the output folder, so later runs keep using it.
 To change rules without re-downloading, edit `<out>/fandom2obsidian.profile.json`
@@ -110,8 +127,35 @@ and run with `--relayout`, which works offline and moves notes as needed:
 ./fandom2obsidian.py <url> --out <dir> --relayout
 ```
 
+A full relayout of a big wiki rewrites every category note too, which takes a
+while. If a change only affects some folders, add `--relayout-only '*/Other'`
+(repeatable) to re-apply the profile to just the notes in those folders.
+
 Links stay valid when notes move, because they use bare note names and those
 are unique within an archive.
+
+## Planet cheatsheets (Wookieepedia)
+
+Two extra scripts, both standard-library Python:
+
+- **`planet_eras.py`** asks a local [Ollama](https://ollama.com) model for a
+  per-era summary of each planet: who ruled, government, factions, species,
+  environment, economy, imports and exports, and key events.
+  `prepare VAULT JOBS` writes one job per planet with enough history text;
+  `work JOBS RESULTS` runs them. Several machines can share a job list (give
+  them opposite `--order` and `--sync` the results). `--hours 22:00-08:00` keeps
+  a machine to a time window. gemma4:e4b manages about 10 s per planet on a
+  12 GB GPU.
+- **`cheatsheets.py VAULT`** writes `Cheatsheets/<continuity>/<planet>
+  (cheatsheet).md`: location (grid square, region, routes), world, people and
+  power, and trade, from the infobox, plus the era summaries as collapsed
+  callouts (`--style tabs` for the Markdown Tabs plugin instead). Sheets are
+  regenerated on every run, so don't edit them by hand.
+
+The sheets carry lookup properties (`species_names`, `route_names`,
+`place_names`, `ruler_names`, `trade_goods`). The bundled `Planet lookup.base`
+uses them: open it in the sidebar, and it lists the planets related to the
+note you're reading: a species, a trade route, a region or a faction.
 
 ## Known limits
 

@@ -15,6 +15,7 @@ re-fetches pages whose revision changed, so an interrupted run just resumes.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import datetime as dt
 import json
 import os
@@ -501,7 +502,9 @@ class Page:
                 vals = item.select(".pi-smart-data-value")
                 for lab, val in zip(labs, vals):
                     rows.append(f"| {esc_pipes(self.inline(lab))} | {esc_pipes(self.inline(val))} |")
-        out = [f"> [!infobox]{' ' + title if title else ''}"]
+        theme = next((c[9:] for c in (aside.get("class") or []) if c.startswith("pi-theme-")), "")
+        meta = f"|{theme.lower()}" if theme and theme.lower() != "default" else ""
+        out = [f"> [!infobox{meta}]{' ' + title if title else ''}"]
         out += [f"> {i}" for i in imgs]
         if rows:
             if imgs:
@@ -523,6 +526,24 @@ class Page:
             p = soup.new_tag("p")
             p.string = self.token(md)
             return p
+
+        # Canon/Legends tab bar (Wookieepedia): keep only the link to the other version
+        for tab in root.select("table#canontab"):
+            other = None
+            for td in tab.find_all("td"):
+                a = td.find("a", href=True)
+                if a and (a.get("title") or "").startswith("Click here"):
+                    other = a
+            if other is not None:
+                p = soup.new_tag("p")
+                b = soup.new_tag("b")
+                b.string = "Other version:"
+                link = soup.new_tag("a", href=other["href"])
+                link.string = "Legends" if "Legends" in other.get("title", "") else "Canon"
+                p.extend([b, soup.new_string(" "), link])
+                tab.replace_with(p)
+            else:
+                tab.decompose()
 
         # Obsidian can't render footnotes inside headings: move them just below
         for h in root.find_all(["h1", "h2", "h3", "h4", "h5", "h6"]):
@@ -613,6 +634,8 @@ class _Conv(MarkdownConverter):
 #   default_folder: where notes matching no rule go ("" = top level)
 #   flags:    {"property": "Category name"} -> property: true/false
 #   fields:   {"Label": "property"} lifts "- **Label:** value" lines into properties
+#   classify: {"prop": {"when": {...}, "unless": [props], "from": "type"|"title"|"categories",
+#                        "rules": [[regex, value(, from)], ...], "default": v}}
 # It works on finished notes, so --relayout can re-apply it without downloading.
 def load_profile(out: Path, src: Path | None) -> dict:
     target = out / PROFILE_FILE
@@ -670,6 +693,9 @@ def _plain(text: str) -> str:
 
 def _field_value(raw: str, kind: str = ""):
     raw = re.sub(r"\s*\\$", "", raw.strip()).strip().rstrip(".").strip()
+    if kind == "link":
+        m = re.search(r"\[\[([^\]|#]+)", raw)
+        return f"[[{m.group(1)}]]" if m else None
     if kind in ("list", "names"):  # "Charm 1, Knowledge (Education) 3" / "Adversary 1 (explanation)"
         if raw.lower().rstrip(".") in ("none", "-", "—", "n/a", ""):
             return None
@@ -720,6 +746,8 @@ def apply_profile(profile: dict, text: str, ns: int) -> tuple[str, str]:
     fields = [(label, *(spec.split(":", 1) + [""])[:2])
               for label, specs in profile.get("fields", {}).items() for spec in _as_list(specs)]
     managed = (DERIVED_KEYS | set(profile.get("flags", {})) | set(profile.get("patterns", {}))
+               | {spec.split(":", 1)[0] for spec in profile.get("infobox", {}).values()}
+               | set(profile.get("category_values", {})) | set(profile.get("classify", {}))
                | {p for _, p, _ in fields})
     managed |= {"price", "rarity", "restricted", "price_note"}
     kept, skipping = [], False
@@ -756,10 +784,46 @@ def apply_profile(profile: dict, text: str, ns: int) -> tuple[str, str]:
                 extra.setdefault(k, v)
         elif val is not None and val != "":
             extra.setdefault(prop, val)
+    if profile.get("infobox"):
+        rows = infobox_rows(body)
+        for label, spec in profile["infobox"].items():
+            if label in rows:
+                prop, kind = (spec.split(":", 1) + [""])[:2]
+                val = infobox_value(rows[label], kind)
+                if val not in (None, "", []):
+                    extra.setdefault(prop, val)
+    for prop, mapping in profile.get("category_values", {}).items():
+        for cat, value in mapping.items():
+            if safe_name("Category:" + cat) in cats:
+                extra[prop] = value
+                break
     for prop, pattern in profile.get("patterns", {}).items():  # first regex group, Title Cased
-        pm = re.search(pattern, body, re.M)
+        spec = pattern if isinstance(pattern, dict) else {"regex": pattern}
+        pm = re.search(spec["regex"], body, re.M)
         if pm:
-            extra.setdefault(prop, pm.group(1).strip().title())
+            raw = pm.group(1).strip()
+            mapping = {k.lower(): v for k, v in spec.get("map", {}).items()}
+            extra.setdefault(prop, mapping.get(raw.lower(), raw.title()))
+    skip = profile.get("skip_categories", [])
+    for prop, spec in profile.get("classify", {}).items():  # sub-categories from other properties
+        if any(extra.get(k) not in _as_list(v) for k, v in spec.get("when", {}).items()):
+            continue
+        if any(extra.get(k) for k in spec.get("unless", [])):  # only when these are still unset
+            continue
+        for rule in spec.get("rules", []):  # [regex, value] or [regex, value, property]
+            key = rule[2] if len(rule) > 2 else spec["from"]
+            src = (title if key == "title" else
+                   " | ".join(sorted(c for c in (x.removeprefix("Category - ") for x in cats)
+                                     if not re.search(r"\barticles\b|\bstubs?\b", c, re.I)
+                                     and not any(re.search(r, c) for r in skip)))
+                   if key == "categories" else extra.get(key))
+            src = " ".join(map(str, src)) if isinstance(src, list) else str(src or "")
+            if src and re.search(rule[0], src, re.I):
+                extra[prop] = rule[1]
+                break
+        else:
+            if spec.get("default"):
+                extra[prop] = spec["default"]
     for prop, cat in profile.get("flags", {}).items():
         extra[prop] = safe_name("Category:" + cat) in cats
     stat_block = extra.get("stat_block")
@@ -781,10 +845,49 @@ def apply_profile(profile: dict, text: str, ns: int) -> tuple[str, str]:
         if ok and "category" in cond and not any(
                 safe_name("Category:" + c) in cats for c in _as_list(cond["category"])):
             ok = False
+        if ok and "prop" in cond:
+            ok = all(extra.get(k) in _as_list(v) for k, v in cond["prop"].items())
         if ok:
-            folder = rule["folder"]
+            try:  # "{continuity}/{kind}" style folders; a missing property skips the rule
+                folder = rule["folder"].format_map(
+                    {k: safe_name(str(v)) for k, v in extra.items() if not isinstance(v, list)})
+            except KeyError:
+                continue
             break
     return "---\n" + head + "\n---\n" + body, folder.strip("/")
+
+
+def infobox_rows(body: str) -> dict[str, str]:
+    """Label -> raw cell Markdown, from the first [!infobox] callout's table."""
+    m = re.search(r"^> \[!infobox(?:\|[^\]]*)?\].*\n((?:>.*\n?)*)", body, re.M)
+    rows: dict[str, str] = {}
+    if not m:
+        return rows
+    for ln in m.group(1).splitlines():
+        cells = re.split(r"(?<!\\)\|", ln[1:].strip())
+        if len(cells) >= 4 and cells[1].strip() and not cells[1].strip().startswith("**"):
+            rows.setdefault(cells[1].strip(), "|".join(cells[2:-1]).strip().replace("\\|", "|"))
+    return rows
+
+
+def infobox_value(raw: str, kind: str):
+    """links: list of [[targets]]; items: one plain-text entry per line; text: a single string;
+    int: first number."""
+    raw = re.sub(r"\[\^[^\]]*\]", "", raw)
+    if kind == "links":
+        seen = []
+        for t in re.findall(r"\[\[([^\]|#]+)", raw):
+            if f"[[{t}]]" not in seen:
+                seen.append(f"[[{t}]]")
+        return seen
+    items = [_plain(re.sub(r"^\s*•\s*", "", x)) for x in re.split(r"<br\s*/?>", raw)]
+    items = [re.sub(r"\s+", " ", x).strip(" ,") for x in items if x.strip()]
+    if kind == "items":
+        return items
+    if kind == "int":
+        m = re.search(r"-?\d[\d,]*", " ".join(items))
+        return int(m.group(0).replace(",", "")) if m else None
+    return "; ".join(items)
 
 
 def split_members(text: str) -> tuple[str, str]:
@@ -821,7 +924,7 @@ def open_db(out: Path) -> sqlite3.Connection:
     return db
 
 
-def enumerate_pages(wiki: Wiki, namespaces, categories) -> dict:
+def enumerate_pages(wiki: Wiki, namespaces, categories, titles=None, embedded=None) -> dict:
     pages: dict[int, dict] = {}
 
     def absorb(data):
@@ -837,7 +940,18 @@ def enumerate_pages(wiki: Wiki, namespaces, categories) -> dict:
         print(f"\r  listed {len(pages):,} pages", end="", file=sys.stderr, flush=True)
 
     common = {"prop": "info|redirects", "rdlimit": "max", "rdprop": "title"}
-    if categories:
+    if embedded:
+        for tpl in embedded:
+            if ":" not in tpl:
+                tpl = "Template:" + tpl
+            for d in wiki.query_all({"generator": "embeddedin", "geititle": tpl, "geilimit": "max",
+                                     "geinamespace": "|".join(map(str, namespaces)), **common}):
+                absorb(d)
+    elif titles:
+        for i in range(0, len(titles), 50):
+            for d in wiki.query_all({"titles": "|".join(titles[i:i + 50]), "redirects": 1, **common}):
+                absorb(d)
+    elif categories:
         for cat in categories:
             if not cat.lower().startswith("category:"):
                 cat = "Category:" + cat
@@ -896,8 +1010,10 @@ def fetch_one(wiki: Wiki, site: Site, out: Path, profile: dict, row) -> dict:
         return {"pageid": pageid, "error": str(e)}
     page = Page(site, title)
     body = page.convert(data["text"])
+    skip = [re.compile(x) for x in profile.get("skip_categories", [])]
     cats = sorted({site.normalize("Category:" + c["category"])[1]
-                   for c in data.get("categories", []) if not c.get("hidden")})
+                   for c in data.get("categories", []) if not c.get("hidden")
+                   and not any(x.search(c["category"].replace("_", " ")) for x in skip)})
 
     aliases = [t for t in [title, *json.loads(redirects)] if t != filename]
     fm = ["---", f"title: {yaml_str(title)}"]
@@ -980,11 +1096,14 @@ def glob_escape(name: str) -> str:
     return re.sub(r"([*?\[])", r"[\1]", name)
 
 
-def relayout(db, out: Path, profile: dict) -> int:
-    """Re-apply the profile to notes already on disk: no network needed."""
+def relayout(db, out: Path, profile: dict, only: list[str] | None = None) -> int:
+    """Re-apply the profile to notes already on disk: no network needed.
+    only: folder globs (e.g. "*/Other") to limit it to notes currently in those folders."""
     moved = 0
     rows = db.execute("SELECT pageid, ns, filename, folder FROM pages WHERE done_revid != 0").fetchall()
     for pageid, ns, filename, folder in rows:
+        if only and not any(fnmatch.fnmatchcase(folder or "", g) for g in only):
+            continue
         old = note_path(out, folder or "", filename)
         if not old.exists():
             old = out / f"{filename}.md"
@@ -1021,6 +1140,10 @@ def main():
     ap.add_argument("--out", type=Path, help="output folder (default: ./<wiki name>)")
     ap.add_argument("--namespaces", default="0,14",
                     help="namespace ids to archive: 0=articles, 14=categories (default 0,14)")
+    ap.add_argument("--embedded-in", action="append", metavar="TEMPLATE",
+                    help="only archive pages using this template, e.g. an infobox (repeatable)")
+    ap.add_argument("--title", action="append",
+                    help="only archive this page (repeatable); redirects are followed")
     ap.add_argument("--category", action="append",
                     help="only archive members of this category (repeatable, not recursive)")
     ap.add_argument("--images", choices=["local", "remote", "none"], default="local",
@@ -1039,6 +1162,8 @@ def main():
                          "json file. Saved into the output folder, so later runs reuse it")
     ap.add_argument("--relayout", action="store_true",
                     help="only re-apply the profile to notes already downloaded (offline), then exit")
+    ap.add_argument("--relayout-only", action="append", metavar="GLOB",
+                    help="with --relayout: only notes now in folders matching GLOB, e.g. '*/Other' (repeatable; much faster)")
     args = ap.parse_args()
 
     if args.relayout:
@@ -1049,7 +1174,11 @@ def main():
             sys.exit(f"no archive in {out}")
         db = open_db(out)
         profile = load_profile(out, args.profile)
-        moved = relayout(db, out, profile)
+        moved = relayout(db, out, profile, args.relayout_only)
+        if args.relayout_only:  # category notes don't depend on folders; leave them be
+            db.commit()
+            print(f"re-applied profile: {moved:,} notes moved", file=sys.stderr)
+            return
         files = {}
         n = write_category_notes(db, files, tag_for(urlparse(wiki_base(args.url)).netloc), out,
                                  profile, args.category_list_max)
@@ -1071,8 +1200,9 @@ def main():
     print(f"{site.sitename} ({wiki.base}) -> {out}", file=sys.stderr)
 
     namespaces = [int(n) for n in args.namespaces.split(",") if n.strip()]
-    listed = enumerate_pages(wiki, namespaces, args.category)
-    sync_index(db, out, listed, full=not args.category)
+    listed = enumerate_pages(wiki, namespaces, args.category, args.title, args.embedded_in)
+    partial = bool(args.category or args.title or args.embedded_in)
+    sync_index(db, out, listed, full=not partial)
 
     for title, filename, redirects in db.execute("SELECT title, filename, redirects FROM pages"):
         site.files[site.normalize(title)[1]] = filename
@@ -1133,7 +1263,7 @@ def main():
     db.commit()
     print(file=sys.stderr)
 
-    if 14 in namespaces or not args.category:
+    if not partial or (14 in namespaces and args.category):
         n = write_category_notes(db, site.files, site.tag, out, profile, args.category_list_max)
         print(f"category notes updated: {n:,}", file=sys.stderr)
     if args.profile and not args.force:

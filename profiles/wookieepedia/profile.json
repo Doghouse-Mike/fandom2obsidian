@@ -1,0 +1,550 @@
+{
+  "_about": "fandom2obsidian profile for https://starwars.fandom.com (Wookieepedia): Canon/Legends split, article kind from the infobox theme, FFG-wiki-style sub-folders for ships, vehicles, weapons and equipment, infobox fields as properties",
+  "default_folder": "Other",
+  "folders": [
+    {
+      "if": {
+        "namespace": 14
+      },
+      "folder": "Categories"
+    },
+    {
+      "if": {
+        "category": "Disambiguation pages"
+      },
+      "folder": "Disambiguation"
+    },
+    {
+      "if": {
+        "prop": {
+          "kind": "Starships"
+        }
+      },
+      "folder": "{continuity}/Vehicles/Starships/{ship_class}"
+    },
+    {
+      "if": {
+        "prop": {
+          "kind": [
+            "Air vehicles",
+            "Ground vehicles",
+            "Repulsorlift vehicles",
+            "Aquatic vehicles",
+            "Ship lines"
+          ]
+        }
+      },
+      "folder": "{continuity}/Vehicles/{kind}"
+    },
+    {
+      "if": {
+        "prop": {
+          "kind": "Weapons"
+        }
+      },
+      "folder": "{continuity}/Equipment/Weapons/{weapon_class}"
+    },
+    {
+      "if": {
+        "prop": {
+          "kind": "Lightsabers"
+        }
+      },
+      "folder": "{continuity}/Equipment/Weapons/Lightsabers"
+    },
+    {
+      "if": {
+        "prop": {
+          "kind": [
+            "Armour",
+            "Clothing",
+            "Technology"
+          ]
+        }
+      },
+      "folder": "{continuity}/Equipment/{kind}"
+    },
+    {
+      "if": {
+        "prop": {
+          "kind": [
+            "People"
+          ]
+        }
+      },
+      "folder": "{continuity}/Characters"
+    },
+    {
+      "if": {},
+      "folder": "{continuity}/{kind}"
+    },
+    {
+      "if": {},
+      "folder": "{continuity}/Other"
+    },
+    {
+      "if": {},
+      "folder": "Real world/{kind}"
+    }
+  ],
+  "category_values": {
+    "continuity": {
+      "Canon articles": "Canon",
+      "Legends articles": "Legends",
+      "Non-canon articles": "Non-canon",
+      "Non-canon Legends articles": "Non-canon"
+    }
+  },
+  "patterns": {
+    "kind": {
+      "regex": "^> \\[!infobox\\|([a-z0-9 _-]+)\\]",
+      "map": {
+        "planet": "Planets",
+        "character": "Characters",
+        "starship": "Starships",
+        "city": "Cities",
+        "group": "Organizations",
+        "astro": "Systems & Space",
+        "species": "Species",
+        "droid": "Droids",
+        "vehicle": "Vehicles",
+        "weapon": "Weapons",
+        "battle": "Battles & Events",
+        "event": "Battles & Events",
+        "book": "Media",
+        "comic": "Media",
+        "film": "Media",
+        "tv": "Media",
+        "game": "Media",
+        "air-vehicle": "Air vehicles",
+        "ground-vehicle": "Ground vehicles",
+        "repulsorlift-vehicle": "Repulsorlift vehicles",
+        "aquatic-vehicle": "Aquatic vehicles",
+        "lightsaber": "Lightsabers",
+        "armor": "Armour",
+        "clothing": "Clothing",
+        "device": "Technology",
+        "ship-series": "Ship lines",
+        "battle300": "Battles & Events",
+        "battle350": "Battles & Events",
+        "battle400": "Battles & Events",
+        "structure": "Structures",
+        "location": "Locations",
+        "food": "Food & Drink",
+        "title": "Titles & Ranks",
+        "year": "Timeline",
+        "company": "Companies",
+        "substance": "Substances",
+        "iu-media": "Media",
+        "star": "Systems & Space",
+        "artifact": "Artifacts",
+        "holocron": "Artifacts",
+        "band": "Music",
+        "plant": "Flora",
+        "racing-track": "Locations",
+        "store": "Locations",
+        "course": "Locations",
+        "fleet": "Fleets",
+        "family": "Organizations",
+        "deity": "Religion & Force",
+        "force": "Religion & Force",
+        "holiday": "Culture",
+        "sport": "Culture",
+        "competition": "Culture",
+        "symbol": "Culture",
+        "medal": "Culture",
+        "currency": "Culture",
+        "language": "Languages",
+        "disease": "Medicine",
+        "tactics": "Tactics",
+        "person": "People",
+        "media": "Media",
+        "other-media": "Media",
+        "oou-company": "Companies",
+        "music": "Music",
+        "board-game": "Media",
+        "toy-line": "Merchandise",
+        "magazine": "Media",
+        "novel": "Media",
+        "audiobook": "Media",
+        "episode": "Media",
+        "card-game": "Media",
+        "video-game": "Media"
+      }
+    }
+  },
+  "fields": {
+    "Other version": "counterpart:link"
+  },
+  "infobox": {
+    "Region": "region:links",
+    "Sector": "sector:links",
+    "System": "system:links",
+    "Grid square": "grid_square:text",
+    "XYZ coordinates": "xyz:text",
+    "Distance from Core": "distance_from_core:text",
+    "Suns": "suns:links",
+    "Orbital position": "orbital_position:text",
+    "Moons": "moons:items",
+    "Orbited body": "orbits:links",
+    "Trade routes": "trade_routes:links",
+    "Rotation period": "rotation_period:text",
+    "Orbital period": "orbital_period:text",
+    "Class": "class:items",
+    "Diameter": "diameter:text",
+    "Atmosphere": "atmosphere:items",
+    "Climate": "climate:items",
+    "Gravity": "gravity:text",
+    "Terrain": "terrain:items",
+    "Surface water": "surface_water:text",
+    "Points of interest": "points_of_interest:links",
+    "Fauna": "fauna:links",
+    "Flora": "flora:links",
+    "Native species": "native_species:items",
+    "Other species": "other_species:items",
+    "Primary language(s)": "languages:links",
+    "Government": "government:items",
+    "Population": "population:items",
+    "Demonym": "demonym:text",
+    "Major cities": "major_cities:links",
+    "Major imports": "imports:items",
+    "Major exports": "exports:items",
+    "Affiliation": "affiliation:links",
+    "Type": "type:text",
+    "Model": "model:links",
+    "Manufacturer": "manufacturer:links",
+    "Product line": "product_line:links",
+    "Cost": "cost:text",
+    "Length": "length:text",
+    "Width": "width:text",
+    "Height/depth": "height:text",
+    "Maximum acceleration": "acceleration:text",
+    "MGLT": "mglt:text",
+    "Megalight per hour": "mglt:text",
+    "Maximum speed (atmosphere)": "atmo_speed:text",
+    "Maximum atmospheric speed": "atmo_speed:text",
+    "Hyperdrive rating": "hyperdrive:text",
+    "Shielding": "shielding:items",
+    "Armament": "armament:items",
+    "Crew": "crew:text",
+    "Minimum crew": "crew:text",
+    "Passengers": "passengers:text",
+    "Complement": "complement:items",
+    "Cargo capacity": "cargo:text",
+    "Consumables": "consumables:text",
+    "Role(s)": "roles:items",
+    "Owner(s)": "owners:links",
+    "Owners": "owners:links",
+    "Navy": "navy:links",
+    "Destroyed": "destroyed:text",
+    "Range": "range:text",
+    "Purpose": "purpose:items",
+    "Size": "size:text",
+    "Weight": "weight:text",
+    "Capacity": "capacity:text",
+    "Designation": "designation:text",
+    "Classification": "classification:items",
+    "Point of origin": "homeworld:links",
+    "Homeworld": "homeworld:links",
+    "Habitat": "habitat:items",
+    "Diet": "diet:items",
+    "Language": "languages:links",
+    "Average height": "average_height:text",
+    "Average lifespan": "lifespan:text",
+    "Skin color": "skin_color:items",
+    "Equipment": "equipment:items",
+    "Protection type": "protection:text",
+    "Commander(s)": "commanders:links"
+  },
+  "skip_categories": [
+    "^Articles ",
+    "^Pages ",
+    " stubs$",
+    "^Wookieepedia",
+    "^Incomplete",
+    "^Real-world",
+    "^Canon articles with",
+    "^Legends articles with",
+    "^Images ",
+    "^Infobox",
+    "needing",
+    "^Unidentified",
+    " in need of ",
+    "^Featured articles",
+    "^Good articles",
+    "^Comprehensive articles"
+  ],
+  "_skip_help": "skip_categories: regexes (on the category name) for maintenance categories that shouldn't become category notes",
+  "classify": {
+    "kind": {
+      "unless": [
+        "kind"
+      ],
+      "from": "categories",
+      "rules": [
+        [
+          "\\b(?:production staff|employees|actors|voice actors|artists|pencillers|inkers|colorists|letterers|writers|authors|editors|developers|composers|directors|producers|photographers|illustrators|designers|Lucasfilm|Star Wars fans|interviewees|cast)\\b",
+          "People"
+        ],
+        [
+          "\\b(?:releases|media|Comics|comic|novels|Short stories|episodes|Reference books|Toys|Magazines|Video games|Books|Audio dramas|Trading cards|Card games|Board games|Role-playing|Soundtracks|Albums|Films|Television)\\b",
+          "Media"
+        ],
+        [
+          "\\bDates\\b",
+          "Timeline"
+        ],
+        [
+          "\\b(?:Individuals|(Males|Females|Humans)|Jedi Masters|Jedi Knights|Sith Lords|Bounty hunters|Smugglers|Senators|Clone troopers|Stormtroopers|Pilots)\\b",
+          "Characters"
+        ],
+        [
+          "\\b(?:Starship components|Droid parts|Technology|Holographic|Communications|Tools|Computers|Sensors|Medical (technology|equipment)|Cybernetics|Engines|Hyperdrives|Weapon components|Components|Data storage and processing|Data storage mediums|Documents|Legal documents|Containers|Illumination devices|Cybernetic implants|Droid programming|Consumables storage and processing)\\b",
+          "Technology"
+        ],
+        [
+          "\\b(?:Diseases|maladies|Drugs and medicine|Medicine)\\b",
+          "Medicine"
+        ],
+        [
+          "\\b(?:Species|Creatures|Predatory|Domesticated|Insects|Avians|Reptiles|Mammals|Fish|Human races|Anatomy|Biological classifications|Biology)\\b",
+          "Species"
+        ],
+        [
+          "\\b(?:Droid classifications|Droid models|Droids)\\b",
+          "Droids"
+        ],
+        [
+          "\\b(?:Starships|corvettes|frigates|freighters|[Ss]tarfighters|Star Destroyers|cruisers|Shuttles|transports|Starship (classes|types)|Capital ship classifications|Starship classifications)\\b",
+          "Starships"
+        ],
+        [
+          "\\b(?:Weapons|Blasters|Lightsabers|Grenades|Missiles|Explosives|Stun weaponry|Weapon types)\\b",
+          "Weapons"
+        ],
+        [
+          "\\b(?:Armor|Clothing|Garments|Helmets|Jewelry|Uniforms)\\b",
+          "Clothing"
+        ],
+        [
+          "\\b(?:Vehicles|speeders|[Ww]alkers|Swoops|Podracers|Repulsorcraft types)\\b",
+          "Vehicles"
+        ],
+        [
+          "\\b(?:Trees|Plants|Flora|Fungi|Flowers|Fruits and vegetables)\\b",
+          "Flora"
+        ],
+        [
+          "\\b(?:Food|Drinks|Beverages|Dishes|Alcoholic|Spices|Wines|Ales|Liquors|Teas)\\b",
+          "Food & Drink"
+        ],
+        [
+          "\\b(?:Substances|Materials|textiles|Minerals|Gases|Chemicals|Metals|Crystals|Fuels|Compounds|Gemstones|Ores)\\b",
+          "Substances"
+        ],
+        [
+          "\\b(?:Star systems|astronomical|Nebulae|Asteroid|Moons|Planets|Hyperspace routes|Trade routes|Sectors|Regions|Stars)\\b",
+          "Systems & Space"
+        ],
+        [
+          "\\b(?:Cities|Spaceports|Cantinas|Locations|Structures|Buildings|Streets|Districts|Restaurants|Bars|Temples|Prisons|Bases|Space stations|Hotels|Shops|Palaces|Fortresses|Cave|Mountains|Oceans|Deserts|Forests|Lakes|Rivers|Islands|Continents|Valleys|courses|Building types|tracks)\\b",
+          "Locations"
+        ],
+        [
+          "\\b(?:Titles|ranks|Occupations|Political titles|Jobs)\\b",
+          "Titles & Ranks"
+        ],
+        [
+          "\\b(?:Languages|Phrases|Slang|Aurebesh|Words|Expletives|Idioms|Names)\\b",
+          "Languages"
+        ],
+        [
+          "\\b(?:Battles|Wars|Events|Conflicts|Missions|Operations|Campaigns|Massacres|Treaties)\\b",
+          "Battles & Events"
+        ],
+        [
+          "\\b(?:Organizations|military units|Squadron|Families|Clans|Gangs|Companies|Corporations|Governments|social groups|Military|Fleets|Crews|Guilds|Orders|Factions|Codes|Law enforcement agencies|Legislatures|Resistance groups|Planetary cultural groups)\\b",
+          "Organizations"
+        ],
+        [
+          "\\b(?:Force|Sith|Jedi|Religions|Deities|Holocrons)\\b",
+          "Religion & Force"
+        ],
+        [
+          "\\b(?:Weather|Storms|Physics|Hyperspace|Astronomy|Geology|Mathematics|Science|Sciences|Diseases)\\b",
+          "Science & Nature"
+        ],
+        [
+          "\\b(?:Games|Sabacc|Sports|Music|Songs|Art|Holidays|Society and culture|Martial arts|Symbols|Customs|Units of|measurement|Calendars|Currency|Time|Laws|Literature|Traditions|Entertainment|Ceremonies|Hairstyles|Spells|Etiquette|Education|Educational courses and lectures)\\b",
+          "Culture"
+        ],
+        [
+          "\\b(?:Tactics|Starfighter tactics|Maneuvers|Strategies)\\b",
+          "Tactics"
+        ]
+      ]
+    },
+    "ship_class": {
+      "when": {
+        "kind": "Starships"
+      },
+      "from": "type",
+      "default": "Individual ships",
+      "rules": [
+        [
+          ".",
+          "Individual ships",
+          "model"
+        ],
+        [
+          ".",
+          "Individual ships",
+          "owners"
+        ],
+        [
+          ".",
+          "Individual ships",
+          "commanders"
+        ],
+        [
+          ".",
+          "Individual ships",
+          "destroyed"
+        ],
+        [
+          "station|platform|outpost|starbase|shipyard|depot|habitat|dock|base|facility|wheelworld|colony|refinery",
+          "Space stations"
+        ],
+        [
+          "star ?fighter|fighter|interceptor|bomber|snub|air combat|space superiority",
+          "Starfighters"
+        ],
+        [
+          "destroyer|dreadn[ao]ught|cruiser|battleship|frigate|corvette|carrier|warship|capital|man-of-war|picket|monitor|battle ?ship|galleon|command ship|assault ship|interdictor|ship of the line",
+          "Capital ships"
+        ],
+        [
+          "freighter|transport|cargo|hauler|container|tanker|bulk|liner|barge|tender|supply|lifter|replenish",
+          "Freighters & transports"
+        ],
+        [
+          "shuttle|yacht|pod|lander|landing|drop ?ship|courier|scout|patrol|gunship|gunboat|blastboat|pinnace|skiff|tug|runner|craft|racer|explorer|probe|drone|survey|spy|mining|recon",
+          "Shuttles & small craft"
+        ],
+        [
+          "station|platform|outpost|starbase|shipyard|depot|habitat|dock|base|facility|wheelworld|colony|refinery",
+          "Space stations",
+          "roles"
+        ],
+        [
+          "star ?fighter|fighter|interceptor|bomber|snub|air combat|space superiority",
+          "Starfighters",
+          "roles"
+        ],
+        [
+          "destroyer|dreadn[ao]ught|cruiser|battleship|frigate|corvette|carrier|warship|capital|man-of-war|picket|monitor|battle ?ship|galleon|command ship|assault ship|interdictor|ship of the line",
+          "Capital ships",
+          "roles"
+        ],
+        [
+          "freighter|transport|cargo|hauler|container|tanker|bulk|liner|barge|tender|supply|lifter|replenish",
+          "Freighters & transports",
+          "roles"
+        ],
+        [
+          "shuttle|yacht|pod|lander|landing|drop ?ship|courier|scout|patrol|gunship|gunboat|blastboat|pinnace|skiff|tug|runner|craft|racer|explorer|probe|drone|survey|spy|mining|recon",
+          "Shuttles & small craft",
+          "roles"
+        ],
+        [
+          "station|platform|outpost|starbase|shipyard|depot|habitat|dock|base|facility|wheelworld|colony|refinery",
+          "Space stations",
+          "title"
+        ],
+        [
+          "star ?fighter|fighter|interceptor|bomber|snub|air combat|space superiority",
+          "Starfighters",
+          "title"
+        ],
+        [
+          "destroyer|dreadn[ao]ught|cruiser|battleship|frigate|corvette|carrier|warship|capital|man-of-war|picket|monitor|battle ?ship|galleon|command ship|assault ship|interdictor|ship of the line",
+          "Capital ships",
+          "title"
+        ],
+        [
+          "freighter|transport|cargo|hauler|container|tanker|bulk|liner|barge|tender|supply|lifter|replenish",
+          "Freighters & transports",
+          "title"
+        ],
+        [
+          "shuttle|yacht|pod|lander|landing|drop ?ship|courier|scout|patrol|gunship|gunboat|blastboat|pinnace|skiff|tug|runner|craft|racer|explorer|probe|drone|survey|spy|mining|recon",
+          "Shuttles & small craft",
+          "title"
+        ]
+      ]
+    },
+    "weapon_class": {
+      "when": {
+        "kind": "Weapons"
+      },
+      "from": "type",
+      "default": "Other",
+      "rules": [
+        [
+          "light ?saber|saber staff|lightwhip",
+          "Lightsabers"
+        ],
+        [
+          "superweapon|planet|battle station",
+          "Superweapons"
+        ],
+        [
+          "cannon|repeat|launcher|flame|heavy weapon|turret|artillery|mortar|torpedo tube|rotary|e-web|gatling|turbolaser|battery|superlaser|anti-infantry|anti-aircraft",
+          "Heavy weapons"
+        ],
+        [
+          "grenade|bomb|explosive|mine|detonator|missile|torpedo|charge|thermal|warhead|micro-rocket|rocket",
+          "Explosives"
+        ],
+        [
+          "blaster|disruptor|bowcaster|rifle|pistol|carbine|slug|sniper|scatter|shotgun|dart|sonic|flechette|gun|bow|sling|crossbow|ion|charric|projectile|wrist laser|energy weapon|harpoon|catapult|bola|throwing|long-range",
+          "Blasters & ranged"
+        ],
+        [
+          "melee|sword|staff|baton|blade|vibro|knife|axe?\\b|spear|club|whip|pike|dagger|lance|mace|hammer|glaive|cesta|shield|electrostaff|gaffi|fist|electroshock|shock|glove|gauntlet|polearm|bayonet|garrote|brawl|bludgeon|cutting",
+          "Melee"
+        ],
+        [
+          "light ?saber|saber staff|lightwhip",
+          "Lightsabers",
+          "title"
+        ],
+        [
+          "superweapon|planet|battle station",
+          "Superweapons",
+          "title"
+        ],
+        [
+          "cannon|repeat|launcher|flame|heavy weapon|turret|artillery|mortar|torpedo tube|rotary|e-web|gatling|turbolaser|battery|superlaser|anti-infantry|anti-aircraft",
+          "Heavy weapons",
+          "title"
+        ],
+        [
+          "grenade|bomb|explosive|mine|detonator|missile|torpedo|charge|thermal|warhead|micro-rocket|rocket",
+          "Explosives",
+          "title"
+        ],
+        [
+          "blaster|disruptor|bowcaster|rifle|pistol|carbine|slug|sniper|scatter|shotgun|dart|sonic|flechette|gun|bow|sling|crossbow|ion|charric|projectile|wrist laser|energy weapon|harpoon|catapult|bola|throwing|long-range",
+          "Blasters & ranged",
+          "title"
+        ],
+        [
+          "melee|sword|staff|baton|blade|vibro|knife|axe?\\b|spear|club|whip|pike|dagger|lance|mace|hammer|glaive|cesta|shield|electrostaff|gaffi|fist|electroshock|shock|glove|gauntlet|polearm|bayonet|garrote|brawl|bludgeon|cutting",
+          "Melee",
+          "title"
+        ]
+      ]
+    }
+  }
+}
